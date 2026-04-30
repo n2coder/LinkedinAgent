@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: linkedin-agent
+    runtime: docker
+    region: oregon
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: linkedin-agent-db
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AGENT_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      # Set this to your Render service URL after first deploy, e.g.:
+      # https://linkedin-agent.onrender.com
+      # Leave it as * during initial setup, then lock it down.
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: OPENAI_DAILY_BUDGET
+        value: "2.0"
+
+databases:
+  - name: linkedin-agent-db
+    databaseName: linkedin_agent
+    user: postgres
+    plan: free
